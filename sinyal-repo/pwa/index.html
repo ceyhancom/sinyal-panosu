@@ -1,0 +1,165 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Sinyal Panosu</title>
+<link rel="manifest" href="manifest.json">
+<meta name="theme-color" content="#0f172a">
+<link rel="apple-touch-icon" href="icon-192.png">
+<style>
+  :root{--bg:#0b1120;--card:#151e31;--line:#243049;--txt:#e6edf7;--dim:#8ea1bd;
+        --up:#22c55e;--down:#ef4444;--warn:#f59e0b;--acc:#3b82f6}
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  body{margin:0;background:var(--bg);color:var(--txt);
+       font:14px/1.45 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;padding-bottom:70px}
+  header{position:sticky;top:0;z-index:5;background:rgba(11,17,32,.92);backdrop-filter:blur(8px);
+         padding:14px 16px 10px;border-bottom:1px solid var(--line);
+         padding-top:calc(14px + env(safe-area-inset-top))}
+  h1{margin:0;font-size:17px;letter-spacing:-.2px}
+  .sub{color:var(--dim);font-size:11.5px;margin-top:3px}
+  .warn{background:#3b2f0b;border:1px solid #7a5b0f;color:#fcd34d;font-size:11.5px;
+        padding:9px 12px;border-radius:10px;margin:12px 16px 0}
+  #cards{padding:12px 14px;display:grid;gap:12px}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px;
+        box-shadow:0 6px 18px rgba(0,0,0,.25)}
+  .top{display:flex;justify-content:space-between;align-items:flex-start;gap:8px}
+  .sym{font-weight:700;font-size:15px}
+  .tf{font-size:11px;color:var(--dim);font-weight:600;margin-left:4px}
+  .price{font-size:19px;font-weight:700;margin-top:2px}
+  .chg{font-size:12.5px;font-weight:600}
+  .up{color:var(--up)} .down{color:var(--down)} .flat{color:var(--dim)}
+  .badge{font-size:10.5px;font-weight:700;padding:4px 9px;border-radius:999px;white-space:nowrap}
+  .b-up{background:rgba(34,197,94,.15);color:var(--up);border:1px solid rgba(34,197,94,.4)}
+  .b-down{background:rgba(239,68,68,.15);color:var(--down);border:1px solid rgba(239,68,68,.4)}
+  .b-flat{background:rgba(142,161,189,.15);color:var(--dim);border:1px solid rgba(142,161,189,.35)}
+  .spark{width:100%;height:46px;display:block;margin:10px 0 6px}
+  .rows{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-top:8px}
+  .kpi{background:#0f1829;border-radius:10px;padding:7px 8px}
+  .kpi b{display:block;font-size:13px;margin-top:2px}
+  .kpi span{font-size:10px;color:var(--dim);text-transform:uppercase;letter-spacing:.4px}
+  .setup{margin-top:10px;border-top:1px dashed var(--line);padding-top:10px}
+  .setup h4{margin:0 0 8px;font-size:12px;color:var(--dim);font-weight:600;text-transform:uppercase;letter-spacing:.5px}
+  .lvl{display:flex;justify-content:space-between;padding:5px 0;font-size:13px}
+  .lvl span{color:var(--dim);font-size:12px}
+  .nolvl{color:var(--dim);font-size:12.5px;margin-top:8px;border-top:1px dashed var(--line);padding-top:9px}
+  section.stats{margin:6px 14px 18px;background:var(--card);border:1px solid var(--line);
+                border-radius:16px;padding:14px}
+  section.stats h3{margin:0 0 8px;font-size:13.5px}
+  table{width:100%;border-collapse:collapse;font-size:12.5px}
+  th,td{text-align:left;padding:6px 4px;border-bottom:1px solid var(--line)}
+  th{color:var(--dim);font-weight:600;font-size:11px;text-transform:uppercase;letter-spacing:.3px}
+  td:last-child,th:last-child{text-align:right}
+  .note{font-size:11.5px;color:var(--dim);margin-top:10px;line-height:1.5}
+  nav{position:fixed;bottom:0;left:0;right:0;display:flex;background:rgba(15,24,41,.97);
+      border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom)}
+  nav button{flex:1;background:none;border:0;color:var(--dim);padding:11px 0 12px;font-size:11.5px;font-weight:600}
+  nav button.on{color:var(--acc)}
+  .hidden{display:none}
+  .err{padding:20px 16px;color:var(--dim);font-size:13px}
+  @media(min-width:700px){#cards{grid-template-columns:repeat(2,1fr)}}
+</style>
+</head>
+<body>
+<header>
+  <h1>📡 Sinyal Panosu</h1>
+  <div class="sub" id="gunc">Yükleniyor…</div>
+</header>
+<div class="warn">Bu ekran bir <b>teknik göstergedir</b>, yatırım tavsiyesi veya kâr garantisi değildir. Sinyaller kapanmış mumda üretilir.</div>
+
+<div id="cards"></div>
+
+<section class="stats">
+  <h3>Backtest özeti (gerçek veri, komisyon+slipaj dahil)</h3>
+  <table>
+    <tr><th>Test</th><th>İşlem</th><th>PF</th><th>Ort. R</th><th>Getiri</th></tr>
+    <tr><td>BTC 1h</td><td>154</td><td>1,12</td><td>+0,063</td><td>+%9,7</td></tr>
+    <tr><td>ETH 1h</td><td>154</td><td>1,17</td><td>+0,082</td><td>+%12,7</td></tr>
+    <tr><td>SOL 1h</td><td>156</td><td>1,12</td><td>+0,062</td><td>+%9,7</td></tr>
+    <tr><td>BTC 4h</td><td>188</td><td>1,05</td><td>+0,026</td><td>+%4,9</td></tr>
+  </table>
+  <div class="note">Kural: EMA50/200 + RSI50 kesişimi, 4 saatlik trend filtresi, SL 2,0×ATR, TP1 1R (stop girişe taşınır), TP2 2R.
+  8 ardışık 1000 barlık pencerenin 5’i pozitif; ortalama R 0,068 (std 0,307) → fark istatistiksel olarak zayıf.
+  Beklenti küçük; pozisyon riskini %1 ile sınırlayın. Kaldıraç kullanmayın.</div>
+</section>
+
+<section class="stats hidden" id="kurulum">
+  <h3>Kural seti</h3>
+  <table>
+    <tr><th>Öğe</th><th>Değer</th></tr>
+    <tr><td>Tetik</td><td>RSI(14) 50 kesişimi</td></tr>
+    <tr><td>Trend filtresi</td><td>EMA50/EMA200 + 4s trend</td></tr>
+    <tr><td>Zarar durdur</td><td>2,0 × ATR(14)</td></tr>
+    <tr><td>Hedefler</td><td>TP1 = 1R, TP2 = 2R</td></tr>
+    <tr><td>TP1 sonrası</td><td>Stop girişe çekilir</td></tr>
+    <tr><td>Hesap kullanımı</td><td>İşlem başına %1 risk</td></tr>
+  </table>
+  <div class="note">Sinyal yalnızca kapanmış mumda onaylanır. Pozisyon açtıktan sonra stop ve hedefleri
+  değiştirmeyin. Veri kaynağı: Binance public klines.</div>
+</section>
+
+<nav>
+  <button class="on" id="t1" onclick="tab(1)">Sinyaller</button>
+  <button id="t2" onclick="tab(2)">Kurulum</button>
+  <button id="t3" onclick="tab(3)">İstatistik</button>
+</nav>
+
+<script>
+const $=s=>document.querySelector(s);
+function fmt(n,d=2){return Number(n).toLocaleString('tr-TR',{minimumFractionDigits:d,maximumFractionDigits:d})}
+function spark(arr,color){
+  const w=300,h=46,min=Math.min(...arr),max=Math.max(...arr),rg=(max-min)||1;
+  const pts=arr.map((v,i)=>`${(i/(arr.length-1)*w).toFixed(1)},${(h-(v-min)/rg*h).toFixed(1)}`).join(' ');
+  return `<svg class="spark" viewBox="0 0 ${w} ${h}" preserveAspectRatio="none">
+    <polyline points="${pts}" fill="none" stroke="${color}" stroke-width="1.6"/>
+    <polygon points="0,${h} ${pts} ${w},${h}" fill="${color}" opacity=".10"/></svg>`;
+}
+async function load(){
+  try{
+    const r=await fetch('data.json',{cache:'no-store'});
+    const j=await r.json();
+    $('#gunc').textContent='Son güncelleme: '+new Date(j.guncelleme).toLocaleString('tr-TR');
+    $('#cards').innerHTML=j.veriler.map(v=>{
+      const cls=v.trend==='YUKARI'?'up':v.trend==='AŞAĞI'?'down':'flat';
+      const bcls=v.trend==='YUKARI'?'b-up':v.trend==='AŞAĞI'?'b-down':'b-flat';
+      const col=v.trend==='YUKARI'?'#22c55e':v.trend==='AŞAĞI'?'#ef4444':'#64748b';
+      const chg=v.degisim_24s_yuzde>=0?'up':'down';
+      const s=v.kurulum;
+      return `<div class="card">
+        <div class="top">
+          <div>
+            <div><span class="sym">${v.sembol.replace('USDT','/USDT')}</span><span class="tf">${v.tf}</span></div>
+            <div class="price">${fmt(v.fiyat)}</div>
+            <div class="chg ${chg}">${v.degisim_24s_yuzde>=0?'+':''}${fmt(v.degisim_24s_yuzde)}% · 24s</div>
+          </div>
+          <span class="badge ${bcls}">${v.trend}</span>
+        </div>
+        ${spark(v.kapanis,col)}
+        <div class="rows">
+          <div class="kpi"><span>RSI</span><b>${fmt(v.rsi,1)}</b></div>
+          <div class="kpi"><span>ATR</span><b>${fmt(v.atr)}</b></div>
+          <div class="kpi"><span>4s trend</span><b class="${v.trend4h==='YUKARI'?'up':'down'}">${v.trend4h==='YUKARI'?'▲':'▼'}</b></div>
+        </div>
+        ${s?`<div class="setup"><h4>Hazır kurulum · ${s['yön']}</h4>
+          <div class="lvl"><span>Giriş</span><b>${fmt(s['giriş'])}</b></div>
+          <div class="lvl"><span>Zarar durdur (SL)</span><b class="down">${fmt(s.sl)}</b></div>
+          <div class="lvl"><span>Hedef 1 (TP1)</span><b class="up">${fmt(s.tp1)}</b></div>
+          <div class="lvl"><span>Hedef 2 (TP2)</span><b class="up">${fmt(s.tp2)}</b></div>
+          </div>`:`<div class="nolvl">Şu an kural setine uygun kurulum yok — bekleniyor.</div>`}
+      </div>`;
+    }).join('');
+  }catch(e){
+    $('#cards').innerHTML='<div class="err">data.json okunamadı. Dosyayı aynı klasöre koyduğunuzdan emin olun.</div>';
+  }
+}
+function tab(n){
+  document.querySelectorAll('nav button').forEach((b,i)=>b.classList.toggle('on',i===n-1));
+  $('#cards').classList.toggle('hidden',n!==1);
+  document.querySelector('.stats:not(#kurulum)').classList.toggle('hidden',n!==3);
+  $('#kurulum').classList.toggle('hidden',n!==2);
+}
+load();
+if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js');
+</script>
+</body>
+</html>

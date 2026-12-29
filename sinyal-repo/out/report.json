@@ -1,0 +1,103 @@
+{
+  "symbol": "BTCUSDT",
+  "interval": "1h",
+  "bars": 498,
+  "from": "2026-12-08 14:00:00+00:00",
+  "to": "2026-12-29 07:00:00+00:00",
+  "tum": {
+    "trades": 12,
+    "win_rate": 8.3,
+    "profit_factor": 0.21,
+    "expectancy_r": -0.606,
+    "total_r": -7.27,
+    "avg_win_r": 1.91,
+    "avg_loss_r": -0.84,
+    "max_drawdown_pct": 8.72,
+    "return_pct": -7.1,
+    "reasons": {
+      "SL": 8,
+      "BE": 3,
+      "TP2": 1
+    }
+  },
+  "in_sample": {
+    "trades": 10,
+    "win_rate": 0.0,
+    "profit_factor": 0.0,
+    "expectancy_r": -0.908,
+    "total_r": -9.08,
+    "avg_win_r": 0,
+    "avg_loss_r": -0.91,
+    "max_drawdown_pct": 8.72,
+    "return_pct": -8.7,
+    "reasons": {
+      "SL": 8,
+      "BE": 2
+    }
+  },
+  "out_of_sample": {
+    "trades": 2,
+    "win_rate": 50.0,
+    "profit_factor": 17.4,
+    "expectancy_r": 0.901,
+    "total_r": 1.8,
+    "avg_win_r": 1.91,
+    "avg_loss_r": -0.11,
+    "max_drawdown_pct": 0.11,
+    "return_pct": 1.8,
+    "reasons": {
+      "TP2": 1,
+      "BE": 1
+    }
+  },
+  "son_sinyaller": [
+    {
+      "time": "2026-12-22 11:00:00+00:00",
+      "close": "45277.53",
+      "long_sig": "False",
+      "short_sig": "True"
+    },
+    {
+      "time": "2026-12-22 17:00:00+00:00",
+      "close": "45065.7",
+      "long_sig": "False",
+      "short_sig": "True"
+    },
+    {
+      "time": "2026-12-23 17:00:00+00:00",
+      "close": "46948.54",
+      "long_sig": "True",
+      "short_sig": "False"
+    },
+    {
+      "time": "2026-12-26 10:00:00+00:00",
+      "close": "49389.52",
+      "long_sig": "True",
+      "short_sig": "False"
+    },
+    {
+      "time": "2026-12-26 13:00:00+00:00",
+      "close": "49456.28",
+      "long_sig": "True",
+      "short_sig": "False"
+    },
+    {
+      "time": "2026-12-26 15:00:00+00:00",
+      "close": "49379.53",
+      "long_sig": "True",
+      "short_sig": "False"
+    },
+    {
+      "time": "2026-12-27 06:00:00+00:00",
+      "close": "49334.52",
+      "long_sig": "True",
+      "short_sig": "False"
+    },
+    {
+      "time": "2026-12-28 23:00:00+00:00",
+      "close": "49024.35",
+      "long_sig": "True",
+      "short_sig": "False"
+    }
+  ]
+}
